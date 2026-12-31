@@ -233,7 +233,7 @@ void main(){
   vec3 col=mix(uHor,uTop,pow(h,.45));
   if(d.y<0.) col=uHor*max(0.,1.+d.y*3.);
   float m=max(dot(d,uMoon),0.);
-  col+=uMoonCol*(smoothstep(1.-uSize,1.-uSize*.55,m)*6.+pow(m,700.)*1.4+pow(m,45.)*.2);
+  col+=uMoonCol*(smoothstep(1.-uSize,1.-uSize*.55,m)*6.+pow(m,900.)*.8+pow(m,60.)*.07);
   float s=h3(floor(d*240.)); col+=step(.9982,s)*uStars*smoothstep(.05,.4,d.y)*vec3(.8,.86,1.)*(.5+s);
   float a=atan(d.x,-d.z);
   float band=smoothstep(.16,.34,d.y+.06*sin(a*3.+uTime*.1))*smoothstep(.78,.36,d.y);

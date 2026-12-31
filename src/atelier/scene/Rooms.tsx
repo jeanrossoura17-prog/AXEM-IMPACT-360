@@ -63,10 +63,10 @@ export function Azura() {
   const moon: V3 = [0.07, 0.2, -1];
   return (
     <>
-      <Sky top="#04080d" hor="#3f586b" moon={moon} moonCol="#f2f7ff" stars={0.4} size={0.0009} />
+      <Sky top="#04080d" hor="#3f586b" moon={moon} moonCol="#f2f7ff" stars={0.4} size={0.00035} />
       <Water deep="#04121c" sky="#5b7c93" light={moon} lightCol="#eef6ff" fog="#3f586b" />
       <directionalLight position={[8, 22, -100]} intensity={1.6} color="#cfe0f2" />
-      <directionalLight position={[-10, 12, 40]} intensity={0.5} color="#8ea0ab" />
+      <directionalLight position={[-10, 12, 40]} intensity={2.2} color="#a9bac6" />
       <mesh ref={dome} visible={false}>
         <sphereGeometry args={[300, 24, 12]} />
         <meshBasicMaterial color="#0b5560" side={THREE.BackSide} fog={false} />
@@ -134,9 +134,11 @@ export function Noir() {
   const glass = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#1a0a04", roughness: 0.06, metalness: 0.3, clearcoat: 1, emissive: "#c2571a", emissiveIntensity: 0.22 }), []);
   const cap = useMemo(() => new THREE.MeshStandardMaterial({ color: "#8a4a28", roughness: 0.3, metalness: 0.9, map: M("wood", 14, 1).map }), []);
   const bottle = useRef<THREE.Group>(null);
+  const seam = useRef<THREE.Group>(null);
   useFrame((st) => {
     if (!inScene(2)) return;
     corona.uniforms["uTime"]!.value = st.clock.elapsedTime;
+    if (seam.current) seam.current.visible = store.c > 5.84;
     if (bottle.current) bottle.current.rotation.y = Math.sin(st.clock.elapsedTime * 0.3) * 0.25 + 0.2;
   });
   return (
@@ -169,8 +171,10 @@ export function Noir() {
       </group>
       <B p={[10.4, 0.012, -6.4]} s={[14, 0.012, 0.03]} m={glow(LINE, 2)} cast={false} />
       {/* the seam */}
-      <B p={[1.9, 5, -16]} s={[10, 10, 0.4]} m={M("black")} />
-      <B p={[12.1, 5, -16]} s={[10, 10, 0.4]} m={M("black")} />
+      <group ref={seam} visible={false}>
+        <B p={[-18.1, 15, -16]} s={[50, 30, 0.4]} m={M("black")} />
+        <B p={[32.1, 15, -16]} s={[50, 30, 0.4]} m={M("black")} />
+      </group>
       <B p={[7, 5, -16.3]} s={[0.16, 10, 0.05]} m={glow("#fff6ea", 6)} cast={false} />
     </>
   );

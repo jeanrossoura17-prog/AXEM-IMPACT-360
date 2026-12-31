@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useCallback, useMemo, useRef, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
@@ -252,7 +253,10 @@ function AuraPoster() {
 
 export function Building() {
   const stone = useMemo(() => {
-    const g = new THREE.IcosahedronGeometry(1.15, 4);
+    const raw = new THREE.IcosahedronGeometry(1.15, 5);
+    raw.deleteAttribute("normal");
+    raw.deleteAttribute("uv");
+    const g = mergeVertices(raw);
     const p = g.attributes["position"]!;
     const v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {

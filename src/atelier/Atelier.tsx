@@ -1,3 +1,8 @@
+import "@fontsource/inter/200.css";
+import "@fontsource/inter/300.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/cinzel/400.css";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BRAND, BRAND_FULL, CHAPTERS, PROJECTS, type ProjectId } from "./data";
 import { CHAPTER_COUNT, readScroll, scrollToChapter, store } from "./store";
