@@ -1,0 +1,376 @@
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { BRAND, BRAND_FULL, CHAPTERS, PROJECTS, type ProjectId } from "./data";
+import { CHAPTER_COUNT, readScroll, scrollToChapter, store } from "./store";
+
+const World = lazy(() => import("./scene/World"));
+
+const BEATS: Record<string, [number, number]> = {
+  hero: [-1, 0.32],
+  atrium: [0.95, 1.6],
+  stair: [1.95, 2.9],
+  aura: [3.3, 3.76],
+  door: [3.92, 4.08],
+  azura: [4.12, 4.5],
+  breath: [4.93, 5.07],
+  noir: [5.5, 5.82],
+  seam: [5.93, 6.07],
+  letters: [6.22, 6.6],
+  axem: [6.72, 6.94],
+  studio: [7.25, 7.78],
+  contact: [8.5, 9.5],
+};
+const FADE = 0.07;
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") ?? c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+const Arrow = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+const Mark = () => (
+  <svg className="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+    <path d="M6 34 20 6l14 28M12 24h16" />
+  </svg>
+);
+
+function Beat({ id, className = "", children }: { id: string; className?: string; children: ReactNode }) {
+  return (
+    <section className={`beat ${className}`} data-beat={id}>
+      {children}
+    </section>
+  );
+}
+
+function Glass({ className = "", children }: { className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={`glass glass--card ${className}`}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+        e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ProjectBeat({ id, right, onOpen }: { id: ProjectId; right?: boolean; onOpen: (id: ProjectId) => void }) {
+  const p = PROJECTS[id];
+  return (
+    <Beat id={id} className={`beat--project ${right ? "beat--right" : ""}`}>
+      <h2 className="project__title">{p.title}</h2>
+      <p className="project__tag">{p.tagline}</p>
+      <p className="project__desc">{p.desc}</p>
+      <ul className="chips">
+        {p.tags.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+      <div className="project__cta">
+        <button className="btn" onClick={() => onOpen(id)}>
+          View project <Arrow />
+        </button>
+        <button className="btn btn--ghost" onClick={() => onOpen(id)}>
+          Case study
+        </button>
+      </div>
+    </Beat>
+  );
+}
+
+function Fallback() {
+  return (
+    <main className="doc">
+      <p className="wordmark">{BRAND}</p>
+      <h1>Walk through my work</h1>
+      <p className="doc__lead">An interactive atelier of space, motion &amp; digital experiences. Your browser cannot draw the 3D walk, so here is the atelier on paper.</p>
+      {Object.values(PROJECTS).map((p) => (
+        <article key={p.id}>
+          <h2>{p.title}</h2>
+          <p className="project__tag">{p.tagline}</p>
+          <p>{p.desc}</p>
+          {p.notes.map((n) => (
+            <p key={n.h}>
+              <span className="doc__h">{n.h}</span> {n.p}
+            </p>
+          ))}
+        </article>
+      ))}
+    </main>
+  );
+}
+
+export default function Atelier() {
+  const [webgl] = useState(hasWebGL);
+  const [assets, setAssets] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [chapter, setChapter] = useState(0);
+  const [panel, setPanel] = useState<ProjectId | "index" | null>(null);
+  const [ribbons, setRibbons] = useState(true);
+  const overlay = useRef<HTMLDivElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!webgl) return;
+    const bump = () => setAssets((a) => a + 1);
+    for (const f of ["200 1em Inter", "400 1em Inter", "400 1em Cinzel"]) document.fonts.load(f).then(bump, bump);
+    readScroll();
+    store.c = store.target;
+    window.addEventListener("scroll", readScroll, { passive: true });
+    window.addEventListener("resize", readScroll);
+    let raf = 0;
+    let last = -1;
+    const beats = Array.from(overlay.current?.querySelectorAll<HTMLElement>("[data-beat]") ?? []);
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const c = store.c;
+      for (const el of beats) {
+        const [a, b] = BEATS[el.dataset["beat"] ?? ""] ?? [0, 0];
+        const o = clamp01((c - a) / FADE) * clamp01((b - c) / FADE);
+        el.style.opacity = String(o);
+        el.style.setProperty("--out", String(1 - o));
+        el.classList.toggle("is-on", o > 0.5);
+      }
+      const n = Math.round(c);
+      const d = n >= 4 && n <= 8 ? Math.abs(c - n) : 1;
+      if (veil.current) veil.current.style.opacity = String(1 - clamp01((d - 0.015) / 0.05));
+      if (bar.current) bar.current.style.transform = `scaleX(${clamp01(c / CHAPTER_COUNT)})`;
+      const ch = Math.min(CHAPTER_COUNT - 1, Math.floor(c + 0.06));
+      if (ch !== last) setChapter((last = ch));
+    };
+    tick();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", readScroll);
+      window.removeEventListener("resize", readScroll);
+    };
+  }, [webgl]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("is-locked", panel !== null);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setPanel(null);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [panel]);
+
+  const onReady = useCallback(() => {
+    setAssets((a) => a + 1);
+    setReady(true);
+  }, []);
+  const go = (c: number) => {
+    setPanel(null);
+    document.documentElement.classList.remove("is-locked");
+    scrollToChapter(c);
+  };
+
+  if (!webgl) return <Fallback />;
+  const proj = panel && panel !== "index" ? PROJECTS[panel] : null;
+  const hero = ["Walk through", "my work"];
+
+  return (
+    <div className={ready ? "atelier is-ready" : "atelier"} data-scene-ready={ready ? "" : undefined}>
+      <Suspense fallback={null}>
+        <World onReady={onReady} />
+      </Suspense>
+      <div className="track" style={{ height: `calc(${CHAPTER_COUNT + 1} * 100svh)` }} />
+      <div ref={veil} className="veil" />
+
+      <div ref={overlay} className="overlay">
+        <header className="topbar">
+          <button className="wordmark" onClick={() => go(0)} aria-label={`${BRAND_FULL} — back to arrival`}>
+            {BRAND}
+          </button>
+          <nav className="glass nav">
+            <button onClick={() => setPanel("index")}>Index</button>
+            <button onClick={() => go(8.9)}>Contact</button>
+          </nav>
+        </header>
+
+        <nav className="glass rail" aria-label="Chapters">
+          {CHAPTERS.map((name, i) => (
+            <button key={name} className={i === chapter ? "is-active" : ""} onClick={() => go(i === 0 ? 0 : i + 0.5)} aria-label={`${name}, chapter ${i + 1}`} aria-current={i === chapter ? "step" : undefined}>
+              {String(i + 1).padStart(2, "0")}
+            </button>
+          ))}
+        </nav>
+
+        <Beat id="hero" className="hero">
+          <div className="hero__scrim" />
+          <h1 className="hero__title" aria-label="Walk through my work">
+            {hero.map((line, li) => (
+              <span key={line} className={`hero__line hero__line--${li}`} aria-hidden="true">
+                {line.split("").map((ch, i) => (
+                  <span key={i} className="hero__mask">
+                    <span className={`hero__char ${li === 1 && i < 2 ? "is-bronze" : ""}`} style={{ "--i": li * 8 + i } as CSSProperties}>
+                      {ch === " " ? "\u00a0" : ch}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </h1>
+          <p className="hero__sub">An interactive atelier of space, motion &amp; digital experiences.</p>
+          <button className="btn" onClick={() => scrollToChapter(1, true)}>
+            Begin the walk <Arrow />
+          </button>
+          <div className="hero__scroll" aria-hidden="true">
+            <span className="hero__scroll-line" />
+          </div>
+        </Beat>
+
+        <Beat id="atrium" className="beat--note">
+          <h2>
+            A single stone
+            <br />
+            hangs in the light.
+          </h2>
+          <p>Every project here is a room. Scroll on, and the building does the rest.</p>
+        </Beat>
+        <Beat id="stair" className="beat--note">
+          <h2>
+            Forty steps, up
+            <br />
+            toward the light.
+          </h2>
+        </Beat>
+        <ProjectBeat id="aura" onOpen={setPanel} />
+        <Beat id="door" className="beat--line">
+          <h2>Some pictures are doors.</h2>
+        </Beat>
+        <ProjectBeat id="azura" right onOpen={setPanel} />
+        <Beat id="breath" className="beat--line">
+          <h2>Hold your breath.</h2>
+        </Beat>
+        <ProjectBeat id="noir" onOpen={setPanel} />
+        <Beat id="seam" className="beat--line">
+          <h2>A seam of light.</h2>
+        </Beat>
+        <Beat id="letters" className="beat--note">
+          <h2>
+            Four letters,
+            <br />
+            walked through.
+          </h2>
+        </Beat>
+        <ProjectBeat id="axem" right onOpen={setPanel} />
+
+        <Beat id="studio" className="beat--card beat--right">
+          <Glass>
+            <h2>I design places for the screen — rooms you can enter, not pages you pass.</h2>
+            <p>I'm a creative product designer focused on immersive websites, 3D experiences, motion, and next-generation digital design.</p>
+            <p>I blend design, technology, and storytelling to create meaningful and memorable digital experiences.</p>
+            <ul className="chips">
+              {["Design", "Motion", "3D Experience", "Creative Direction", "AI Workflow"].map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            <button
+              className="link"
+              onClick={() => {
+                store.ribbons = !ribbons;
+                setRibbons(!ribbons);
+              }}
+            >
+              {ribbons ? "❙❙ Pause the ribbons" : "▶ Play the ribbons"}
+            </button>
+          </Glass>
+        </Beat>
+
+        <Beat id="contact" className="beat--card">
+          <Glass>
+            <h2 className="contact__title">Let's make something feel impossible.</h2>
+            <p>Open to commissions, collaborations and conversations about spaces for the screen.</p>
+            <div className="contact__grid">
+              {[
+                ["Email", "mailto:hello@axem-impact360.com"],
+                ["Instagram", "https://instagram.com"],
+                ["LinkedIn", "https://linkedin.com"],
+                ["Behance", "https://behance.net"],
+              ].map(([label, href]) => (
+                <a key={label} href={href} target="_blank" rel="noreferrer">
+                  {label} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+            <button className="btn" onClick={() => go(0)}>
+              Walk it again ↺
+            </button>
+          </Glass>
+        </Beat>
+
+        <div className="progress">
+          <div ref={bar} className="progress__bar" />
+        </div>
+      </div>
+
+      <div className={`scrim ${panel ? "is-open" : ""}`} onClick={() => setPanel(null)} />
+      <aside className={`panel panel--side ${panel ? "is-open" : ""}`} aria-hidden={!panel} role="dialog" aria-label={proj ? `${proj.title} case study` : "Index"}>
+        <button className="panel__close" onClick={() => setPanel(null)}>
+          Close ✕
+        </button>
+        {proj && (
+          <div className="panel__body" key={proj.id}>
+            <p className="eyebrow">Case study — {proj.year}</p>
+            <h2 className="project__title">{proj.title}</h2>
+            <p className="project__tag">{proj.tagline}</p>
+            <dl className="panel__meta">
+              <div>
+                <dt>Role</dt>
+                <dd>{proj.role}</dd>
+              </div>
+              <div>
+                <dt>Built with</dt>
+                <dd>{proj.stack}</dd>
+              </div>
+            </dl>
+            {proj.notes.map((n) => (
+              <section key={n.h}>
+                <h3>{n.h}</h3>
+                <p>{n.p}</p>
+              </section>
+            ))}
+          </div>
+        )}
+        {panel === "index" && (
+          <div className="panel__body">
+            <p className="eyebrow">{BRAND_FULL}</p>
+            <h2 className="panel__h">Index</h2>
+            <ol className="index">
+              {CHAPTERS.map((name, i) => (
+                <li key={name}>
+                  <button onClick={() => go(i === 0 ? 0 : i + 0.5)}>
+                    <span>{String(i + 1).padStart(2, "0")}</span>
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </aside>
+
+      <div className={`loader ${ready ? "is-done" : ""}`} role="status" aria-hidden={ready}>
+        <Mark />
+        <p>Preparing the atelier</p>
+        <div className="loader__track">
+          <div className="loader__bar" style={{ transform: `scaleX(${assets / 4})` }} />
+        </div>
+        <p className="loader__count">
+          {String(assets).padStart(2, "0")} / 04 assets
+        </p>
+      </div>
+    </div>
+  );
+}

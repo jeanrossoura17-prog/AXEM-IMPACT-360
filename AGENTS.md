@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The 3D walk is built on three.js / React Three Fiber with the `3d-game` skill. Before any change to the scene, its rendering or its performance, small fixes included, read that skill when it is in your skill list. Why: flicker, freezes and lag in a three.js scene have causes that the obvious fix misses.
+- The home route is `ssr: false`; all 3D code lives in `src/atelier/scene`, UI overlay in `src/atelier/Atelier.tsx`, per-frame state in `src/atelier/store.ts` (refs, not React state). Why: the canvas cannot render on the server and per-frame React state re-renders 60 times a second.
