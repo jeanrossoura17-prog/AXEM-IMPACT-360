@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
 import cinzel from "@/assets/cinzel-400.ttf.asset.json";
 import inter from "@/assets/inter-300.ttf.asset.json";
-import { BRAND } from "../data";
+import { BRAND, BRAND_FULL } from "../data";
 import type { V3 } from "../paths";
 import { store } from "../store";
 import { B, Inst, M, Mountains, Sky, Water, glow, inScene, rng, useCanvasTex } from "./kit";
@@ -29,10 +29,34 @@ export function Azura() {
     return g;
   }, []);
   const edges = useMemo(() => new THREE.EdgesGeometry(hull, 20), [hull]);
+  const tier = useMemo(() => {
+    const mk = (x0: number, x1: number, hw: number, h: number) => {
+      const s = new THREE.Shape();
+      s.moveTo(x0, -hw);
+      s.lineTo(x1 - hw * 2.2, -hw);
+      s.quadraticCurveTo(x1 - hw * 0.4, -hw * 0.8, x1, 0);
+      s.quadraticCurveTo(x1 - hw * 0.4, hw * 0.8, x1 - hw * 2.2, hw);
+      s.lineTo(x0, hw);
+      s.closePath();
+      const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 10 });
+      g.rotateX(-Math.PI / 2);
+      return g;
+    };
+    return [
+      { g: mk(-13, 9, 2.55, 1.5), y: 3.26, k: "win" },
+      { g: mk(-16, 11, 3.0, 0.14), y: 4.76, k: "hull" },
+      { g: mk(-10, 5, 2.05, 1.3), y: 4.9, k: "win" },
+      { g: mk(-13, 7, 2.5, 0.12), y: 6.2, k: "hull" },
+      { g: mk(-6.5, 1.5, 1.5, 1.05), y: 6.32, k: "win" },
+      { g: mk(-9, 3, 1.9, 0.1), y: 7.37, k: "hull" },
+      { g: mk(-19.5, 21.6, 3.1, 0.5), y: 2.76, k: "rail" },
+    ] as const;
+  }, []);
   const m = useMemo(
     () => ({
       hull: new THREE.MeshStandardMaterial({ color: "#c3c9cc", roughness: 0.35, metalness: 0.5 }),
-      glass: new THREE.MeshStandardMaterial({ color: "#050607", roughness: 0.08, metalness: 0.9 }),
+      win: new THREE.MeshStandardMaterial({ color: "#0a0a0b", roughness: 0.08, metalness: 0.8, emissive: "#ffae62", emissiveIntensity: 0.55 }),
+      rail: new THREE.MeshStandardMaterial({ color: "#10161b", roughness: 0.3, metalness: 0.6 }),
       teak: new THREE.MeshStandardMaterial({ color: "#a98356", roughness: 0.7 }),
       line: new THREE.LineBasicMaterial({ color: new THREE.Color("#ffe9c9").multiplyScalar(2), toneMapped: false }),
       bubble: new THREE.MeshBasicMaterial({ color: "#d8ffff", transparent: true, opacity: 0.35, depthWrite: false }),
@@ -78,24 +102,24 @@ export function Azura() {
         <lineSegments ref={wire} geometry={edges} material={m.line} visible={false} />
         <group ref={solid} visible={false}>
           <mesh geometry={hull} material={m.hull} />
-          <B p={[1, 3.22, 0]} s={[38, 0.06, 5.6]} m={m.teak} cast={false} />
-          {Array.from({ length: 7 }, (_, i) => (
-            <B key={i} p={[-13 + i * 3.6, 1.9, 3.21]} s={[1.9, 0.24, 0.05]} m={glow("#ffe2b0", 1.8)} cast={false} />
+          <B p={[-1, 3.22, 0]} s={[36, 0.06, 5.4]} m={m.teak} cast={false} />
+          {tier.map((t, i) => (
+            <mesh key={i} geometry={t.g} position-y={t.y} material={m[t.k]} castShadow={t.k !== "rail"} />
           ))}
-          <B p={[-3, 4.1, 0]} s={[22, 1.7, 5]} m={m.hull} />
-          <B p={[-3, 4.15, 2.52]} s={[19, 1.0, 0.05]} m={m.glass} cast={false} />
-          <B p={[-3, 3.9, 2.56]} s={[17, 0.4, 0.03]} m={glow("#ffb970", 1.3)} cast={false} />
-          <B p={[-3, 5.02, 0]} s={[26, 0.14, 6.6]} m={m.hull} />
-          <B p={[-4, 5.85, 0]} s={[14, 1.5, 4]} m={m.hull} />
-          <B p={[-4, 5.9, 2.02]} s={[12, 0.85, 0.05]} m={m.glass} cast={false} />
-          <B p={[-4, 5.7, 2.06]} s={[10.5, 0.35, 0.03]} m={glow("#ffb970", 1.3)} cast={false} />
-          <B p={[-4, 6.67, 0]} s={[18, 0.14, 5.4]} m={m.hull} />
-          {[-8, -5, -2, 1].map((x) => (
-            <B key={x} p={[x, 7.4, 0]} s={[0.08, 1.4, 0.08]} m={m.hull} cast={false} />
+          {[3.21, -3.21].map((z) =>
+            Array.from({ length: 9 }, (_, i) => <B key={`${z}-${i}`} p={[-15 + i * 3.1, 1.9, z]} s={[1.5, 0.2, 0.05]} m={glow("#ffe2b0", 1.8)} cast={false} />),
+          )}
+          <B p={[-19.2, 0.9, 0]} s={[1.9, 0.1, 5.2]} m={m.teak} cast={false} />
+          <B p={[-17.6, 2.05, 0]} s={[1.6, 2.3, 0.9]} m={m.teak} cast={false} />
+          {[-5.5, -1.5].map((x) => (
+            <B key={x} p={[x, 8.1, 0]} s={[0.12, 1.3, 3.2]} m={m.hull} cast={false} />
           ))}
-          <B p={[-3.5, 8.15, 0]} s={[10, 0.12, 3.6]} m={m.glass} />
-          <B p={[-3, 9, 0]} s={[0.1, 1.6, 0.1]} m={m.hull} cast={false} />
-          <B p={[-19.5, 1.2, 0]} s={[1.6, 0.1, 5]} m={m.teak} cast={false} />
+          <B p={[-3.5, 8.78, 0]} s={[5.2, 0.1, 3.4]} m={m.hull} />
+          <B p={[-3.5, 9.7, 0]} s={[0.08, 1.8, 0.08]} m={m.hull} cast={false} />
+          <mesh position={[-2.6, 9.15, 0]} material={m.hull}>
+            <sphereGeometry args={[0.38, 16, 12]} />
+          </mesh>
+          <B p={[-3.5, 10.62, 0]} s={[0.1, 0.1, 0.1]} m={glow("#ff5a4a", 3)} cast={false} />
         </group>
       </group>
     </>
@@ -227,8 +251,15 @@ export function Gallery() {
       <B p={[0, 0.012, -26]} s={[0.05, 0.012, 64]} m={glow(LINE, 2.4)} cast={false} />
       {BRAND.split("").map((ch, i) => (LETTERS[ch] ?? []).map(([a, b], j) => <Beam key={`${i}-${j}`} a={a} b={b} z={-8 - i * 12} />))}
       <B p={[0, 4.3, -58.4]} s={[7.6, 5, 0.1]} m={glow("#141c3a", 1)} cast={false} />
-      <Text font={inter.url} position={[-3.2, 5, -58.33]} fontSize={0.46} lineHeight={1.15} anchorX="left" color="#f1ede5">
-        {"Design beyond\nthe expected."}
+      <B p={[0, 4.3, -58.34]} s={[0.025, 5, 0.02]} m={M("black")} cast={false} />
+      <B p={[0, 7.0, -58.1]} s={[8, 0.3, 0.9]} m={M("ivory", 2, 1)} />
+      <pointLight position={[0, 8.6, -57.2]} intensity={30} color="#fff2df" distance={8} />
+      <mesh position={[1.9, 4.6, -58.3]}>
+        <circleGeometry args={[1.5, 64]} />
+        <meshBasicMaterial color="#4a4352" transparent opacity={0.55} />
+      </mesh>
+      <Text font={inter.url} position={[-3.2, 5, -58.33]} fontSize={0.42} lineHeight={1.15} anchorX="left" color="#f1ede5">
+        {"Le design au-delà\nde l'attendu."}
       </Text>
       <Text font={cinzel.url} position={[-3.2, 2.6, -58.33]} fontSize={0.2} letterSpacing={0.6} anchorX="left" color="#f1ede5">
         {BRAND}
@@ -281,13 +312,34 @@ export function Studio() {
       <B p={[-5.15, 2.75, -3.5]} s={[0.3, 5.5, 17]} m={M("board", 5, 2)} />
       <B p={[9.15, 2.75, -3.5]} s={[0.3, 5.5, 17]} m={M("dark", 5, 2)} />
       <B p={[2, 2.75, 5.15]} s={[14, 5.5, 0.3]} m={M("dark", 5, 2)} />
-      <B p={[-3.6, 2.75, -12.15]} s={[2.8, 5.5, 0.3]} m={M("dark", 1, 2)} />
-      <B p={[3.4, 5.05, -12.15]} s={[11.2, 0.9, 0.3]} m={M("roof")} />
-      <B p={[3.4, 0.12, -12.15]} s={[11.2, 0.24, 0.3]} m={M("roof")} />
-      <B p={[5.6, 2.4, -12.15]} s={[0.07, 4.4, 0.07]} m={M("bronze")} cast={false} />
+      <B p={[-3.25, 2.75, -12.15]} s={[3.5, 5.5, 0.3]} m={M("dark", 1, 2)} />
+      <B p={[6.75, 2.75, -12.15]} s={[4.5, 5.5, 0.3]} m={M("dark", 1, 2)} />
+      <B p={[1.5, 4.9, -12.15]} s={[6, 1.2, 0.3]} m={M("dark", 2, 1)} />
+      <B p={[1.5, 0.12, -12.15]} s={[6, 0.24, 0.3]} m={M("roof")} />
+      <B p={[1.5, 2.3, -12.15]} s={[0.05, 4, 0.05]} m={M("bronze")} cast={false} />
       <B p={[-4.97, 5.45, -3.5]} s={[0.04, 0.04, 16.6]} m={glow(WARM, 4)} cast={false} />
+      {/* info panel on the left wall */}
+      <B p={[-4.975, 2.6, -1.5]} s={[0.05, 2.76, 2.76]} m={glow(LINE, 2)} cast={false} />
+      <B p={[-4.965, 2.6, -1.5]} s={[0.07, 2.66, 2.66]} m={M("black")} cast={false} />
+      <group position={[-4.92, 2.6, -0.42]} rotation-y={Math.PI / 2}>
+        <Text font={cinzel.url} position={[0, 0.95, 0]} fontSize={0.2} letterSpacing={0.25} anchorX="left" color="#f1ede5">
+          {BRAND_FULL}
+        </Text>
+        <Text font={inter.url} position={[0, 0.55, 0]} fontSize={0.105} letterSpacing={0.18} anchorX="left" color="#b99b75">
+          STUDIO DE DESIGN IMMERSIF
+        </Text>
+        <Text font={inter.url} position={[0, 0.25, 0]} fontSize={0.115} lineHeight={1.75} anchorX="left" anchorY="top" color="#d9d4ca" maxWidth={2.1}>
+          {"Sites immersifs & expériences 3D\nMotion design\nDirection créative\nIdentité de marque\nWorkflow IA"}
+        </Text>
+        <Text font={inter.url} position={[0, -1.02, 0]} fontSize={0.085} letterSpacing={0.12} anchorX="left" color="#8a867c">
+          {"SUR COMMANDE · 2026"}
+        </Text>
+      </group>
       <group position={[1.5, 0, -5]}>
-        <mesh rotation-x={Math.PI / 2} position-y={0.02} material={glow("#fff6e6", 2)}>
+        <mesh position-y={0.07} material={M("black")}>
+          <cylinderGeometry args={[2.35, 2.45, 0.14, 64]} />
+        </mesh>
+        <mesh rotation-x={Math.PI / 2} position-y={0.15} material={glow("#fff6e6", 2)}>
           <torusGeometry args={[1.9, 0.015, 6, 96]} />
         </mesh>
         <mesh rotation-x={Math.PI / 2} position-y={5.4} material={glow("#fff6e6", 3)}>

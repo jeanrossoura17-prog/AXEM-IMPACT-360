@@ -84,7 +84,7 @@ function ProjectBeat({ id, right, onOpen }: { id: ProjectId; right?: boolean; on
       </ul>
       <div className="project__cta">
         <button className="btn" onClick={() => onOpen(id)}>
-          View project <Arrow />
+          Voir le projet <Arrow />
         </button>
         <button className="btn btn--ghost" onClick={() => onOpen(id)}>
           Case study
@@ -98,8 +98,8 @@ function Fallback() {
   return (
     <main className="doc">
       <p className="wordmark">{BRAND}</p>
-      <h1>Walk through my work</h1>
-      <p className="doc__lead">An interactive atelier of space, motion &amp; digital experiences. Your browser cannot draw the 3D walk, so here is the atelier on paper.</p>
+      <h1>Parcourez mon travail</h1>
+      <p className="doc__lead">Un atelier interactif d'espace, de mouvement et d'expériences numériques. Votre navigateur ne peut pas afficher la promenade en 3D : voici l'atelier sur papier.</p>
       {Object.values(PROJECTS).map((p) => (
         <article key={p.id}>
           <h2>{p.title}</h2>
@@ -182,7 +182,7 @@ export default function Atelier() {
 
   if (!webgl) return <Fallback />;
   const proj = panel && panel !== "index" ? PROJECTS[panel] : null;
-  const hero = ["Walk through", "my work"];
+  const hero = ["Parcourez", "mon travail"];
 
   return (
     <div className={ready ? "atelier is-ready" : "atelier"} data-scene-ready={ready ? "" : undefined}>
@@ -203,7 +203,7 @@ export default function Atelier() {
           </nav>
         </header>
 
-        <nav className="glass rail" aria-label="Chapters">
+        <nav className="glass rail" aria-label="Chapitres">
           {CHAPTERS.map((name, i) => (
             <button key={name} className={i === chapter ? "is-active" : ""} onClick={() => go(i === 0 ? 0 : i + 0.5)} aria-label={`${name}, chapter ${i + 1}`} aria-current={i === chapter ? "step" : undefined}>
               {String(i + 1).padStart(2, "0")}
@@ -213,7 +213,7 @@ export default function Atelier() {
 
         <Beat id="hero" className="hero">
           <div className="hero__scrim" />
-          <h1 className="hero__title" aria-label="Walk through my work">
+          <h1 className="hero__title" aria-label="Parcourez mon travail">
             {hero.map((line, li) => (
               <span key={line} className={`hero__line hero__line--${li}`} aria-hidden="true">
                 {line.split("").map((ch, i) => (
@@ -226,9 +226,9 @@ export default function Atelier() {
               </span>
             ))}
           </h1>
-          <p className="hero__sub">An interactive atelier of space, motion &amp; digital experiences.</p>
+          <p className="hero__sub">Un atelier interactif d'espace, de mouvement et d'expériences numériques.</p>
           <button className="btn" onClick={() => scrollToChapter(1, true)}>
-            Begin the walk <Arrow />
+            Commencer la visite <Arrow />
           </button>
           <div className="hero__scroll" aria-hidden="true">
             <span className="hero__scroll-line" />
@@ -241,7 +241,7 @@ export default function Atelier() {
             <br />
             hangs in the light.
           </h2>
-          <p>Every project here is a room. Scroll on, and the building does the rest.</p>
+          <p>Ici, chaque projet est une pièce. Continuez à défiler, le bâtiment fait le reste.</p>
         </Beat>
         <Beat id="stair" className="beat--note">
           <h2>
@@ -252,15 +252,15 @@ export default function Atelier() {
         </Beat>
         <ProjectBeat id="aura" onOpen={setPanel} />
         <Beat id="door" className="beat--line">
-          <h2>Some pictures are doors.</h2>
+          <h2>Certaines images sont des portes.</h2>
         </Beat>
         <ProjectBeat id="azura" right onOpen={setPanel} />
         <Beat id="breath" className="beat--line">
-          <h2>Hold your breath.</h2>
+          <h2>Retenez votre souffle.</h2>
         </Beat>
         <ProjectBeat id="noir" onOpen={setPanel} />
         <Beat id="seam" className="beat--line">
-          <h2>A seam of light.</h2>
+          <h2>Un trait de lumière.</h2>
         </Beat>
         <Beat id="letters" className="beat--note">
           <h2>
@@ -273,11 +273,11 @@ export default function Atelier() {
 
         <Beat id="studio" className="beat--card beat--right">
           <Glass>
-            <h2>I design places for the screen — rooms you can enter, not pages you pass.</h2>
-            <p>I'm a creative product designer focused on immersive websites, 3D experiences, motion, and next-generation digital design.</p>
-            <p>I blend design, technology, and storytelling to create meaningful and memorable digital experiences.</p>
+            <h2>Je conçois des lieux pour l'écran — des pièces où l'on entre, pas des pages que l'on survole.</h2>
+            <p>Je suis designer produit créatif, spécialisé dans les sites immersifs, les expériences 3D, le motion design et le design numérique de nouvelle génération.</p>
+            <p>J'associe design, technologie et narration pour créer des expériences numériques marquantes et porteuses de sens.</p>
             <ul className="chips">
-              {["Design", "Motion", "3D Experience", "Creative Direction", "AI Workflow"].map((t) => (
+              {["Design", "Motion", "Expérience 3D", "Direction créative", "Workflow IA"].map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
@@ -295,11 +295,11 @@ export default function Atelier() {
 
         <Beat id="contact" className="beat--card">
           <Glass>
-            <h2 className="contact__title">Let's make something feel impossible.</h2>
-            <p>Open to commissions, collaborations and conversations about spaces for the screen.</p>
+            <h2 className="contact__title">Donnons vie à ce qui semble impossible.</h2>
+            <p>Ouvert aux commandes, aux collaborations et aux échanges autour des espaces pour l'écran.</p>
             <div className="contact__grid">
               {[
-                ["Email", "mailto:hello@axem-impact360.com"],
+                ["E-mail", "mailto:hello@axem-impact360.com"],
                 ["Instagram", "https://instagram.com"],
                 ["LinkedIn", "https://linkedin.com"],
                 ["Behance", "https://behance.net"],
@@ -310,7 +310,7 @@ export default function Atelier() {
               ))}
             </div>
             <button className="btn" onClick={() => go(0)}>
-              Walk it again ↺
+              Refaire la visite ↺
             </button>
           </Glass>
         </Beat>
@@ -321,7 +321,7 @@ export default function Atelier() {
       </div>
 
       <div className={`scrim ${panel ? "is-open" : ""}`} onClick={() => setPanel(null)} />
-      <aside className={`panel panel--side ${panel ? "is-open" : ""}`} aria-hidden={!panel} role="dialog" aria-label={proj ? `${proj.title} case study` : "Index"}>
+      <aside className={`panel panel--side ${panel ? "is-open" : ""}`} aria-hidden={!panel} role="dialog" aria-label={proj ? `${proj.title} — étude de cas` : "Index"}>
         <button className="panel__close" onClick={() => setPanel(null)}>
           Close ✕
         </button>
@@ -332,11 +332,11 @@ export default function Atelier() {
             <p className="project__tag">{proj.tagline}</p>
             <dl className="panel__meta">
               <div>
-                <dt>Role</dt>
+                <dt>Rôle</dt>
                 <dd>{proj.role}</dd>
               </div>
               <div>
-                <dt>Built with</dt>
+                <dt>Conçu avec</dt>
                 <dd>{proj.stack}</dd>
               </div>
             </dl>
@@ -368,7 +368,7 @@ export default function Atelier() {
 
       <div className={`loader ${ready ? "is-done" : ""}`} role="status" aria-hidden={ready}>
         <Mark />
-        <p>Preparing the atelier</p>
+        <p>Préparation de l'atelier</p>
         <div className="loader__track">
           <div className="loader__bar" style={{ transform: `scaleX(${assets / 4})` }} />
         </div>

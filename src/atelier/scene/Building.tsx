@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
 import cinzel from "@/assets/cinzel-400.ttf.asset.json";
 import inter from "@/assets/inter-300.ttf.asset.json";
-import { BRAND } from "../data";
+import { BRAND_FULL } from "../data";
 import { RISE, RUN, STAIR_Z0, STEP_N, stairY, type V3 } from "../paths";
 import { store } from "../store";
 import { B, Inst, M, Mountains, Sky, clamp01, glow, inScene, rng, useCanvasTex } from "./kit";
@@ -234,7 +234,7 @@ function AuraPoster() {
     g.fillText("A U R A", 150, 520);
     g.fillStyle = "#b99b75";
     g.font = "300 13px Inter, sans-serif";
-    g.fillText("I N T E R A C T I V E   A R C H I T E C T U R A L   E X P E R I E N C E", 152, 556);
+    g.fillText("E X P É R I E N C E   A R C H I T E C T U R A L E   I N T E R A C T I V E", 152, 556);
     g.fillStyle = "#f1ede5";
     g.font = "200 34px Inter, sans-serif";
     g.fillText("→", 850, 540);
@@ -334,8 +334,8 @@ export function Building() {
       <B p={[14.4, 0.03, 0.06]} s={[25, 0.03, 0.04]} m={glow(WARM, 3)} cast={false} />
       <pointLight position={[-4.5, 4.6, 2]} intensity={34} distance={16} color="#ffb877" />
       <pointLight position={[5.5, 4.6, 2]} intensity={34} distance={16} color="#ffb877" />
-      <Text font={cinzel.url} position={[-5.3, 3.5, 0.08]} fontSize={1.05} letterSpacing={0.42} anchorX="center" anchorY="middle">
-        {BRAND}
+      <Text font={cinzel.url} position={[-5.3, 3.5, 0.08]} fontSize={0.4} letterSpacing={0.28} anchorX="center" anchorY="middle">
+        {BRAND_FULL}
         <meshBasicMaterial color={[2.6, 2.0, 1.35]} toneMapped={false} />
       </Text>
 
@@ -370,7 +370,7 @@ export function Building() {
       <B p={[-2.9, 1.7, -5.3]} s={[2.3, 3.4, 0.12]} m={M("panel")} />
       <B p={[-2.9, 0.03, -5.2]} s={[2.3, 0.03, 0.04]} m={glow(WARM, 2.5)} cast={false} />
       <Text font={inter.url} position={[-3.75, 2.5, -5.23]} fontSize={0.2} lineHeight={1.3} letterSpacing={0.04} anchorX="left" anchorY="top" color="#77736b" maxWidth={1.9}>
-        {"EVERY PROJECT IS A ROOM.\nEVERY ROOM IS A WAY IN."}
+        {"CHAQUE PROJET EST UNE PIÈCE.\nCHAQUE PIÈCE EST UNE ENTRÉE."}
       </Text>
 
       {/* stair */}
