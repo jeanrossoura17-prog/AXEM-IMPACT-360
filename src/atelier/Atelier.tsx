@@ -3,6 +3,8 @@ import "@fontsource/inter/300.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/cinzel/400.css";
+import { Link } from "@tanstack/react-router";
+import { SITE_LINKS } from "@/components/SiteShell";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { BRAND, BRAND_FULL, CHAPTERS, PROJECTS, type ProjectId } from "./data";
 import { CHAPTER_COUNT, readScroll, scrollToChapter, store } from "./store";
@@ -87,7 +89,7 @@ function ProjectBeat({ id, right, onOpen }: { id: ProjectId; right?: boolean; on
           Voir le projet <Arrow />
         </button>
         <button className="btn btn--ghost" onClick={() => onOpen(id)}>
-          Case study
+          Étude de cas
         </button>
       </div>
     </Beat>
@@ -194,18 +196,23 @@ export default function Atelier() {
 
       <div ref={overlay} className="overlay">
         <header className="topbar">
-          <button className="wordmark" onClick={() => go(0)} aria-label={`${BRAND_FULL} — back to arrival`}>
-            {BRAND}
+          <button className="wordmark" onClick={() => go(0)} aria-label={`${BRAND_FULL} — retour à l'arrivée`}>
+            {BRAND_FULL}
           </button>
           <nav className="glass nav">
             <button onClick={() => setPanel("index")}>Index</button>
             <button onClick={() => go(8.9)}>Contact</button>
+            {SITE_LINKS.map((l) => (
+              <Link key={l.to} to={l.to}>
+                {l.label}
+              </Link>
+            ))}
           </nav>
         </header>
 
         <nav className="glass rail" aria-label="Chapitres">
           {CHAPTERS.map((name, i) => (
-            <button key={name} className={i === chapter ? "is-active" : ""} onClick={() => go(i === 0 ? 0 : i + 0.5)} aria-label={`${name}, chapter ${i + 1}`} aria-current={i === chapter ? "step" : undefined}>
+            <button key={name} className={i === chapter ? "is-active" : ""} onClick={() => go(i === 0 ? 0 : i + 0.5)} aria-label={`${name}, chapitre ${i + 1}`} aria-current={i === chapter ? "step" : undefined}>
               {String(i + 1).padStart(2, "0")}
             </button>
           ))}
@@ -237,17 +244,20 @@ export default function Atelier() {
 
         <Beat id="atrium" className="beat--note">
           <h2>
-            A single stone
+            Une seule pierre
             <br />
-            hangs in the light.
+            suspendue dans la lumière.
           </h2>
           <p>Ici, chaque projet est une pièce. Continuez à défiler, le bâtiment fait le reste.</p>
+          <Link to="/diagnostic" className="btn">
+            Lancer le diagnostic <Arrow />
+          </Link>
         </Beat>
         <Beat id="stair" className="beat--note">
           <h2>
-            Forty steps, up
+            Quarante marches,
             <br />
-            toward the light.
+            vers la lumière.
           </h2>
         </Beat>
         <ProjectBeat id="aura" onOpen={setPanel} />
@@ -264,9 +274,9 @@ export default function Atelier() {
         </Beat>
         <Beat id="letters" className="beat--note">
           <h2>
-            Four letters,
+            Quatre lettres,
             <br />
-            walked through.
+            à traverser.
           </h2>
         </Beat>
         <ProjectBeat id="axem" right onOpen={setPanel} />
@@ -288,7 +298,7 @@ export default function Atelier() {
                 setRibbons(!ribbons);
               }}
             >
-              {ribbons ? "❙❙ Pause the ribbons" : "▶ Play the ribbons"}
+              {ribbons ? "❙❙ Mettre les rubans en pause" : "▶ Relancer les rubans"}
             </button>
           </Glass>
         </Beat>
@@ -323,11 +333,11 @@ export default function Atelier() {
       <div className={`scrim ${panel ? "is-open" : ""}`} onClick={() => setPanel(null)} />
       <aside className={`panel panel--side ${panel ? "is-open" : ""}`} aria-hidden={!panel} role="dialog" aria-label={proj ? `${proj.title} — étude de cas` : "Index"}>
         <button className="panel__close" onClick={() => setPanel(null)}>
-          Close ✕
+          Fermer ✕
         </button>
         {proj && (
           <div className="panel__body" key={proj.id}>
-            <p className="eyebrow">Case study — {proj.year}</p>
+            <p className="eyebrow">Étude de cas — {proj.year}</p>
             <h2 className="project__title">{proj.title}</h2>
             <p className="project__tag">{proj.tagline}</p>
             <dl className="panel__meta">
@@ -362,13 +372,20 @@ export default function Atelier() {
                 </li>
               ))}
             </ol>
+            <div className="index-links">
+              {SITE_LINKS.map((l) => (
+                <Link key={l.to} to={l.to}>
+                  {l.label} →
+                </Link>
+              ))}
+            </div>
           </div>
         )}
       </aside>
 
       <div className={`loader ${ready ? "is-done" : ""}`} role="status" aria-hidden={ready}>
         <Mark />
-        <p>Préparation de l'atelier</p>
+        <p>{BRAND_FULL} une idée devient une première pierre angulaire</p>
         <div className="loader__track">
           <div className="loader__bar" style={{ transform: `scaleX(${assets / 4})` }} />
         </div>

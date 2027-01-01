@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import Atelier from "@/atelier/Atelier";
 
-const title = "AXEM IMPACT-360 — Walk through my work";
-const description = "An interactive atelier of space, motion & digital experiences: a walkable architectural portfolio in 3D.";
+const title = "AXEM IMPACT-360 — Parcourez mon travail";
+const description = "Un atelier interactif d'espace, de mouvement et d'expériences numériques : un portfolio architectural à parcourir en 3D.";
 
 export const Route = createFileRoute("/")({
   ssr: false,
